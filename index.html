@@ -1,0 +1,758 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🏆 REMATES COLOMBIA</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        :root {
+            --primary: #1a4d7a;
+            --secondary: #f39c12;
+            --success: #27ae60;
+            --danger: #e74c3c;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f5f7fa;
+            color: #333;
+        }
+        .header {
+            background: linear-gradient(135deg, var(--primary) 0%, #0d2847 100%);
+            color: white;
+            padding: 20px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        .header-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+        .logo { font-size: 24px; font-weight: bold; }
+        .nav-tabs {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        .nav-btn {
+            color: white;
+            background: none;
+            border: none;
+            cursor: pointer;
+            padding: 10px 15px;
+            border-radius: 4px;
+            transition: all 0.3s;
+        }
+        .nav-btn:hover, .nav-btn.active {
+            background: var(--secondary);
+        }
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 30px 20px;
+        }
+        .section { display: none; }
+        .section.active { display: block; }
+        .card {
+            background: white;
+            border-radius: 8px;
+            padding: 20px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+            transition: transform 0.3s;
+        }
+        .card:hover { transform: translateY(-4px); }
+        .stat-card {
+            background: linear-gradient(135deg, var(--primary), #0d2847);
+            color: white;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            padding: 20px;
+            border-radius: 8px;
+        }
+        .stat-number { font-size: 32px; font-weight: bold; margin-bottom: 5px; }
+        .stat-label { font-size: 14px; opacity: 0.9; }
+        .grid-2 {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+        .remate-card {
+            border-left: 4px solid var(--secondary);
+            cursor: pointer;
+        }
+        .remate-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: start;
+            margin-bottom: 15px;
+        }
+        .remate-title { font-size: 18px; font-weight: bold; }
+        .badge {
+            display: inline-block;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+        .badge-excelente { background: #d4edda; color: #155724; }
+        .badge-buena { background: #d1ecf1; color: #0c5460; }
+        .remate-info {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+            font-size: 13px;
+            margin-bottom: 15px;
+        }
+        .info-item {
+            display: flex;
+            justify-content: space-between;
+        }
+        .info-label { color: #666; }
+        .info-value { font-weight: bold; }
+        .filters-section {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 30px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+        .filter-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+        .filter-group {
+            display: flex;
+            flex-direction: column;
+        }
+        .filter-label {
+            font-size: 13px;
+            font-weight: bold;
+            margin-bottom: 8px;
+        }
+        .filter-input, .filter-select {
+            padding: 10px 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 6px;
+            font-size: 14px;
+        }
+        .filter-input:focus, .filter-select:focus {
+            outline: none;
+            border-color: var(--secondary);
+        }
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: bold;
+            transition: all 0.3s;
+        }
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+        .btn-primary:hover { background: #0d2847; }
+        .btn-secondary {
+            background: var(--secondary);
+            color: white;
+        }
+        .btn-secondary:hover { background: #e67e22; }
+        .btn-success {
+            background: var(--success);
+            color: white;
+        }
+        .btn-small {
+            padding: 8px 16px;
+            font-size: 12px;
+        }
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+            overflow-y: auto;
+        }
+        .modal.active { display: flex; }
+        .modal-content {
+            background: white;
+            border-radius: 12px;
+            max-width: 900px;
+            width: 90%;
+            padding: 40px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+            margin: 20px auto;
+        }
+        .modal-close {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            font-size: 28px;
+            cursor: pointer;
+            color: #999;
+        }
+        .tabs {
+            display: flex;
+            border-bottom: 2px solid #e0e0e0;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+        .tab {
+            padding: 12px 24px;
+            cursor: pointer;
+            border-bottom: 3px solid transparent;
+            font-weight: bold;
+            color: #666;
+            transition: all 0.3s;
+        }
+        .tab:hover, .tab.active {
+            color: var(--primary);
+            border-bottom-color: var(--primary);
+        }
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
+        .link-button {
+            display: inline-block;
+            padding: 10px 16px;
+            background: var(--primary);
+            color: white;
+            text-decoration: none;
+            border-radius: 6px;
+            font-weight: bold;
+            margin: 10px 0;
+            transition: all 0.3s;
+        }
+        .link-button:hover {
+            background: #0d2847;
+            transform: translateX(5px);
+        }
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #999;
+        }
+        .empty-icon { font-size: 64px; margin-bottom: 20px; }
+        @media (max-width: 768px) {
+            .grid-2 { grid-template-columns: 1fr; }
+            .filter-row { grid-template-columns: 1fr; }
+            .modal-content { padding: 20px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="header-content">
+            <div class="logo">🏆 REMATES COLOMBIA</div>
+            <div class="nav-tabs">
+                <button class="nav-btn active" onclick="switchTab('dashboard')">📊 Dashboard</button>
+                <button class="nav-btn" onclick="switchTab('remates')">📋 Remates</button>
+                <button class="nav-btn" onclick="switchTab('alertas')">🔔 Alertas</button>
+                <button class="nav-btn" onclick="switchTab('fuentes')">📚 Fuentes</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- DASHBOARD -->
+    <div id="dashboard" class="section active">
+        <div class="container">
+            <h2 style="margin-bottom: 30px;">📊 Dashboard de Oportunidades</h2>
+
+            <div style="background: #e3f2fd; padding: 15px; border-radius: 6px; margin-bottom: 20px; border-left: 4px solid var(--primary);">
+                <strong>📍 Sistema en Tiempo Real</strong><br>
+                Datos actualizados diariamente | Alertas automáticas a WhatsApp | Filtros por fecha de publicación
+            </div>
+
+            <div class="grid-2">
+                <div class="card stat-card">
+                    <div class="stat-number" id="totalRemates">0</div>
+                    <div class="stat-label">Remates Disponibles</div>
+                </div>
+                <div class="card stat-card">
+                    <div class="stat-number" id="nuevosRecientes">0</div>
+                    <div class="stat-label">Nuevos (7 días)</div>
+                </div>
+                <div class="card stat-card">
+                    <div class="stat-number" id="oportunidadesAltas">0</div>
+                    <div class="stat-label">Score > 75</div>
+                </div>
+                <div class="card stat-card">
+                    <div class="stat-number" id="roiPromedio">0%</div>
+                    <div class="stat-label">ROI Promedio</div>
+                </div>
+            </div>
+
+            <div class="grid-2">
+                <div class="card">
+                    <h3>Por Ciudad</h3>
+                    <canvas id="chartCiudades"></canvas>
+                </div>
+                <div class="card">
+                    <h3>Por Tipo de Bien</h3>
+                    <canvas id="chartTipos"></canvas>
+                </div>
+            </div>
+
+            <div class="actualizado" id="ultimaActualizacion" style="font-size: 12px; color: #27ae60; margin: 10px 0;"></div>
+        </div>
+    </div>
+
+    <!-- REMATES -->
+    <div id="remates" class="section">
+        <div class="container">
+            <h2 style="margin-bottom: 20px;">📋 Listado de Remates</h2>
+
+            <div style="background: #fff3e0; padding: 10px; border-radius: 6px; margin-bottom: 15px; border-left: 4px solid var(--secondary);">
+                📅 <strong>Ordenados por fecha</strong> (más recientes primero) | Últimos 2 meses
+            </div>
+
+            <div class="filters-section">
+                <h3 style="margin-bottom: 20px;">🔍 Filtros</h3>
+                
+                <div class="filter-row">
+                    <div class="filter-group">
+                        <label class="filter-label">Ciudad</label>
+                        <input type="text" class="filter-input" id="filtroCiudad" placeholder="Bogotá, Medellín..." onchange="aplicarFiltros()">
+                    </div>
+                    <div class="filter-group">
+                        <label class="filter-label">Tipo</label>
+                        <select class="filter-select" id="filtroTipo" onchange="aplicarFiltros()">
+                            <option value="">Todos</option>
+                            <option value="Apartamento">Apartamento</option>
+                            <option value="Casa">Casa</option>
+                            <option value="Lote">Lote</option>
+                            <option value="Local">Local</option>
+                            <option value="Bodega">Bodega</option>
+                        </select>
+                    </div>
+                    <div class="filter-group">
+                        <label class="filter-label">Precio Mín ($)</label>
+                        <input type="number" class="filter-input" id="filtroMinPrice" onchange="aplicarFiltros()">
+                    </div>
+                    <div class="filter-group">
+                        <label class="filter-label">Precio Máx ($)</label>
+                        <input type="number" class="filter-input" id="filtroMaxPrice" onchange="aplicarFiltros()">
+                    </div>
+                </div>
+
+                <div class="filter-row">
+                    <div class="filter-group">
+                        <label class="filter-label">Score Mínimo</label>
+                        <input type="number" class="filter-input" id="filtroScore" min="0" max="100" onchange="aplicarFiltros()">
+                    </div>
+                    <div class="filter-group">
+                        <label class="filter-label">Desde (Fecha)</label>
+                        <input type="date" class="filter-input" id="filtroFechaInicio" onchange="aplicarFiltros()">
+                    </div>
+                </div>
+
+                <div style="display: flex; gap: 10px;">
+                    <button class="btn btn-primary" onclick="aplicarFiltros()">🔍 Buscar</button>
+                    <button class="btn btn-secondary" onclick="limpiarFiltros()">↺ Limpiar</button>
+                </div>
+            </div>
+
+            <div id="rematesContainer" style="display: grid; gap: 20px;"></div>
+        </div>
+    </div>
+
+    <!-- ALERTAS -->
+    <div id="alertas" class="section">
+        <div class="container">
+            <h2 style="margin-bottom: 30px;">🔔 Alertas Inteligentes</h2>
+
+            <div class="card">
+                <h3>Top 3 Mejores Oportunidades</h3>
+                <div id="top3Container" style="margin-top: 20px;"></div>
+            </div>
+
+            <div class="card" style="margin-top: 20px;">
+                <h3>Sistema de Alertas Automáticas</h3>
+                <div style="background: #e8f5e9; padding: 15px; border-radius: 6px; margin: 15px 0;">
+                    <strong>✅ Alertas Habilitadas</strong><br>
+                    📱 WhatsApp: +57 300 478 8514 y +57 321 304 3565<br>
+                    ⏰ Frecuencia: Diaria a medianoche<br>
+                    📊 Top 3 por scoring
+                </div>
+
+                <button class="btn btn-success" onclick="dispararAlertasManual()" style="margin-top: 20px;">
+                    📤 Enviar Alertas Ahora
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- FUENTES -->
+    <div id="fuentes" class="section">
+        <div class="container">
+            <h2 style="margin-bottom: 30px;">📚 Fuentes de Datos</h2>
+
+            <div class="card">
+                <h3>Fuentes Oficiales</h3>
+                <div style="display: grid; gap: 15px; margin-top: 20px;">
+                    <div style="padding: 15px; background: #f9f9f9; border-radius: 6px; border-left: 4px solid var(--primary);">
+                        <strong>🏛️ Rama Judicial</strong><br>
+                        <small style="color: #666;">Sistema oficial de remates judiciales</small><br>
+                        <a href="https://www.ramajudicial.gov.co" target="_blank" class="link-button">🔗 Ir a Rama Judicial</a>
+                    </div>
+
+                    <div style="padding: 15px; background: #f9f9f9; border-radius: 6px; border-left: 4px solid var(--primary);">
+                        <strong>🏗️ INCAVIS</strong><br>
+                        <small style="color: #666;">Remates inmobiliarios estatales</small><br>
+                        <a href="https://www.incavis.gov.co" target="_blank" class="link-button">🔗 Ir a INCAVIS</a>
+                    </div>
+
+                    <div style="padding: 15px; background: #f9f9f9; border-radius: 6px; border-left: 4px solid var(--primary);">
+                        <strong>🏠 Finca Raíz</strong><br>
+                        <small style="color: #666;">Remates inmobiliarios</small><br>
+                        <a href="https://www.fincaraiz.com.co/remates" target="_blank" class="link-button">🔗 Ir a Finca Raíz</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL -->
+    <div id="modalDetalle" class="modal">
+        <div class="modal-content">
+            <span class="modal-close" onclick="cerrarModal()">&times;</span>
+            <div id="detalleContent"></div>
+        </div>
+    </div>
+
+    <script>
+        const API = '/api';
+        let rematesGlobal = [];
+        let rematesFiltrados = [];
+
+        async function inicializar() {
+            await cargarRemates();
+            actualizarDashboard();
+            renderizarRemates();
+            renderizarTop3();
+        }
+
+        async function cargarRemates() {
+            try {
+                const response = await fetch(`${API}/remates`);
+                const data = await response.json();
+                rematesGlobal = data.remates;
+                rematesFiltrados = [...rematesGlobal];
+                
+                if (data.actualizado) {
+                    document.getElementById('ultimaActualizacion').innerHTML = 
+                        `✅ Actualizado: ${new Date(data.actualizado).toLocaleString('es-CO')}`;
+                }
+            } catch (error) {
+                console.error('Error cargando remates:', error);
+                alert('⚠️ No se pudo conectar al servidor');
+            }
+        }
+
+        function actualizarDashboard() {
+            document.getElementById('totalRemates').textContent = rematesGlobal.length;
+            
+            const nuevos = rematesGlobal.filter(r => {
+                const dias = (new Date() - new Date(r.fecha_publicacion)) / (1000 * 60 * 60 * 24);
+                return dias <= 7;
+            }).length;
+            document.getElementById('nuevosRecientes').textContent = nuevos;
+
+            const buenas = rematesGlobal.filter(r => r.score >= 75).length;
+            document.getElementById('oportunidadesAltas').textContent = buenas;
+
+            const roiPromedio = Math.round(rematesGlobal.reduce((a, b) => a + b.roi_estimado, 0) / rematesGlobal.length);
+            document.getElementById('roiPromedio').textContent = roiPromedio + '%';
+
+            renderizarGraficos();
+        }
+
+        function renderizarGraficos() {
+            const porCiudad = {};
+            const porTipo = {};
+            rematesGlobal.forEach(r => {
+                porCiudad[r.ciudad] = (porCiudad[r.ciudad] || 0) + 1;
+                porTipo[r.tipo] = (porTipo[r.tipo] || 0) + 1;
+            });
+
+            try {
+                const ctxCiudades = document.getElementById('chartCiudades').getContext('2d');
+                new Chart(ctxCiudades, {
+                    type: 'bar',
+                    data: {
+                        labels: Object.keys(porCiudad),
+                        datasets: [{ label: 'Remates', data: Object.values(porCiudad), backgroundColor: '#1a4d7a' }]
+                    },
+                    options: { responsive: true, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true } } }
+                });
+
+                const ctxTipos = document.getElementById('chartTipos').getContext('2d');
+                new Chart(ctxTipos, {
+                    type: 'doughnut',
+                    data: {
+                        labels: Object.keys(porTipo),
+                        datasets: [{ data: Object.values(porTipo), backgroundColor: ['#1a4d7a', '#f39c12', '#e74c3c', '#27ae60'] }]
+                    },
+                    options: { responsive: true, plugins: { legend: { position: 'bottom' } } }
+                });
+            } catch (e) {
+                console.log('Gráficos sin inicializar aún');
+            }
+        }
+
+        function aplicarFiltros() {
+            rematesFiltrados = rematesGlobal.filter(r => {
+                const ciudad = document.getElementById('filtroCiudad').value;
+                const tipo = document.getElementById('filtroTipo').value;
+                const minPrice = parseInt(document.getElementById('filtroMinPrice').value) || 0;
+                const maxPrice = parseInt(document.getElementById('filtroMaxPrice').value) || Infinity;
+                const score = parseInt(document.getElementById('filtroScore').value) || 0;
+                const fechaInicio = document.getElementById('filtroFechaInicio').value;
+
+                let pasa = true;
+                if (ciudad && !r.ciudad.toLowerCase().includes(ciudad.toLowerCase())) pasa = false;
+                if (tipo && r.tipo !== tipo) pasa = false;
+                if (r.precio_base < minPrice || r.precio_base > maxPrice) pasa = false;
+                if (r.score < score) pasa = false;
+                if (fechaInicio && new Date(r.fecha_publicacion) < new Date(fechaInicio)) pasa = false;
+
+                return pasa;
+            });
+
+            rematesFiltrados.sort((a, b) => new Date(b.fecha_publicacion) - new Date(a.fecha_publicacion));
+            renderizarRemates();
+        }
+
+        function limpiarFiltros() {
+            document.getElementById('filtroCiudad').value = '';
+            document.getElementById('filtroTipo').value = '';
+            document.getElementById('filtroMinPrice').value = '';
+            document.getElementById('filtroMaxPrice').value = '';
+            document.getElementById('filtroScore').value = '';
+            document.getElementById('filtroFechaInicio').value = '';
+            rematesFiltrados = [...rematesGlobal];
+            rematesFiltrados.sort((a, b) => new Date(b.fecha_publicacion) - new Date(a.fecha_publicacion));
+            renderizarRemates();
+        }
+
+        function getNivelOportunidad(score) {
+            if (score >= 80) return { nivel: 'Excelente', clase: 'badge-excelente', emoji: '🟢' };
+            if (score >= 65) return { nivel: 'Buena', clase: 'badge-buena', emoji: '🟢' };
+            return { nivel: 'Analizar', clase: 'badge', emoji: '🟡' };
+        }
+
+        function formatCurrency(n) {
+            return new Intl.NumberFormat('es-CO', { style: 'currency', currency: 'COP', minimumFractionDigits: 0 }).format(n);
+        }
+
+        function formatDate(d) {
+            return new Date(d).toLocaleDateString('es-CO');
+        }
+
+        function renderizarRemates() {
+            const container = document.getElementById('rematesContainer');
+            
+            if (rematesFiltrados.length === 0) {
+                container.innerHTML = '<div class="empty-state"><div class="empty-icon">📭</div><p>No se encontraron remates</p></div>';
+                return;
+            }
+
+            container.innerHTML = rematesFiltrados.map(r => {
+                const nivel = getNivelOportunidad(r.score);
+                return `
+                    <div class="card remate-card" onclick="abrirDetalle('${r.id}')">
+                        <div class="remate-header">
+                            <div>
+                                <div class="remate-title">${r.tipo} - ${r.ciudad}</div>
+                                <div style="font-size: 13px; color: #666;">${r.direccion}</div>
+                            </div>
+                            <span class="badge ${nivel.clase}">${nivel.emoji} ${nivel.nivel}</span>
+                        </div>
+
+                        <div class="remate-info">
+                            <div class="info-item">
+                                <span class="info-label">Precio:</span>
+                                <span class="info-value">${formatCurrency(r.precio_base)}</span>
+                            </div>
+                            <div class="info-item">
+                                <span class="info-label">Descuento:</span>
+                                <span class="info-value" style="color: #27ae60;">${r.descuento_porcentaje}%</span>
+                            </div>
+                            <div class="info-item">
+                                <span class="info-label">ROI:</span>
+                                <span class="info-value" style="color: #27ae60;">${r.roi_estimado}%</span>
+                            </div>
+                            <div class="info-item">
+                                <span class="info-label">Score:</span>
+                                <span class="info-value">${r.score}/100</span>
+                            </div>
+                            <div class="info-item">
+                                <span class="info-label">Publicado:</span>
+                                <span class="info-value">${formatDate(r.fecha_publicacion)}</span>
+                            </div>
+                            <div class="info-item">
+                                <span class="info-label">Confianza:</span>
+                                <span class="info-value">${r.confianza}%</span>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function renderizarTop3() {
+            const top3 = [...rematesGlobal].sort((a, b) => b.score - a.score).slice(0, 3);
+            const container = document.getElementById('top3Container');
+
+            container.innerHTML = top3.map((r, i) => {
+                const medallas = ['🥇', '🥈', '🥉'];
+                return `
+                    <div style="background: #f9f9f9; padding: 15px; border-radius: 6px; margin-bottom: 15px; border-left: 4px solid ${i === 0 ? '#FFD700' : i === 1 ? '#C0C0C0' : '#CD7F32'};">
+                        <div style="display: flex; justify-content: space-between;">
+                            <div>
+                                <strong>${medallas[i]} ${r.tipo} - ${r.ciudad}</strong>
+                                <div style="font-size: 13px; color: #666;">📍 ${r.direccion}</div>
+                            </div>
+                            <span class="badge badge-excelente">${r.score}/100</span>
+                        </div>
+                        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; font-size: 13px; margin: 10px 0;">
+                            <div>💰 ${formatCurrency(r.precio_base)}</div>
+                            <div>📈 ROI: ${r.roi_estimado}%</div>
+                            <div>🎯 Descuento: ${r.descuento_porcentaje}%</div>
+                        </div>
+                        <a href="${r.enlace_original}" target="_blank" class="link-button">
+                            🔗 Ver en fuente original
+                        </a>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function abrirDetalle(id) {
+            const remate = rematesGlobal.find(r => r.id === id);
+            if (!remate) return;
+
+            const nivel = getNivelOportunidad(remate.score);
+            const ganancia = remate.valor_comercial - remate.precio_base;
+
+            const html = `
+                <h2 style="margin-bottom: 20px;">${remate.tipo} en ${remate.ciudad}</h2>
+
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px; margin-bottom: 30px;">
+                    <div>
+                        <div style="font-size: 12px; color: #666;">Score</div>
+                        <div style="font-size: 28px; font-weight: bold;">${remate.score}<span>/100</span></div>
+                        <span class="badge ${nivel.clase}">${nivel.emoji} ${nivel.nivel}</span>
+                    </div>
+                    <div>
+                        <div style="font-size: 12px; color: #666;">ROI</div>
+                        <div style="font-size: 28px; font-weight: bold; color: #27ae60;">${remate.roi_estimado}%</div>
+                    </div>
+                    <div>
+                        <div style="font-size: 12px; color: #666;">Ganancia Est.</div>
+                        <div style="font-size: 20px; font-weight: bold; color: #27ae60;">${formatCurrency(ganancia)}</div>
+                    </div>
+                    <div>
+                        <div style="font-size: 12px; color: #666;">Confianza</div>
+                        <div style="font-size: 28px; font-weight: bold;">${remate.confianza}%</div>
+                    </div>
+                </div>
+
+                <div class="tabs">
+                    <div class="tab active" onclick="cambiarTab(event, 'info')">📍 Info</div>
+                    <div class="tab" onclick="cambiarTab(event, 'financiera')">💰 Financiera</div>
+                    <div class="tab" onclick="cambiarTab(event, 'fuente')">🔗 Fuente</div>
+                </div>
+
+                <div id="info" class="tab-content active">
+                    <strong>Dirección:</strong> ${remate.direccion}<br>
+                    <strong>Área:</strong> ${remate.area} m²<br>
+                    <strong>Fuente:</strong> ${remate.fuente}<br>
+                    <strong>Publicado:</strong> ${formatDate(remate.fecha_publicacion)}
+                </div>
+
+                <div id="financiera" class="tab-content">
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px;">
+                        <div>
+                            <strong>Avalúo:</strong><br>
+                            ${formatCurrency(remate.avaluo)}
+                        </div>
+                        <div>
+                            <strong>Precio Base:</strong><br>
+                            ${formatCurrency(remate.precio_base)}
+                        </div>
+                        <div>
+                            <strong>Valor Comercial:</strong><br>
+                            ${formatCurrency(remate.valor_comercial)}
+                        </div>
+                        <div>
+                            <strong>Ganancia Est.:</strong><br>
+                            <span style="color: #27ae60; font-weight: bold;">${formatCurrency(ganancia)}</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="fuente" class="tab-content">
+                    <strong>Fuente Original:</strong> ${remate.fuente}<br>
+                    <a href="${remate.enlace_original}" target="_blank" class="link-button" style="width: 100%; text-align: center; display: block;">
+                        🔗 Acceder a la fuente original
+                    </a>
+                </div>
+            `;
+
+            document.getElementById('detalleContent').innerHTML = html;
+            document.getElementById('modalDetalle').classList.add('active');
+        }
+
+        function cambiarTab(event, tabName) {
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+            
+            event.target.classList.add('active');
+            document.getElementById(tabName).classList.add('active');
+        }
+
+        function cerrarModal() {
+            document.getElementById('modalDetalle').classList.remove('active');
+        }
+
+        function switchTab(tabName) {
+            document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+            document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+            
+            document.getElementById(tabName).classList.add('active');
+            event.target.classList.add('active');
+        }
+
+        async function dispararAlertasManual() {
+            try {
+                const response = await fetch(`${API}/alertas`, { method: 'POST' });
+                const data = await response.json();
+                alert('✅ Alertas enviadas a WhatsApp');
+                console.log('Top 3:', data.top3);
+            } catch (error) {
+                alert('⚠️ Error al enviar alertas');
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', inicializar);
+    </script>
+</body>
+</html>
